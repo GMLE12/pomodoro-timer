@@ -1,4 +1,3 @@
-// main.js
 const { app, BrowserWindow, ipcMain, Notification, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -7,10 +6,8 @@ let mainWindow;
 let tray;
 let isPinned = true;
 
-// 设置文件路径
 const settingsPath = path.join(app.getPath('userData'), 'settings.json');
 
-// 默认设置
 const defaultSettings = {
   workDuration: 25,
   shortBreakDuration: 5,
@@ -18,7 +15,6 @@ const defaultSettings = {
   longBreakInterval: 4
 };
 
-// 加载设置
 function loadSettings() {
   try {
     if (fs.existsSync(settingsPath)) {
@@ -31,7 +27,6 @@ function loadSettings() {
   return defaultSettings;
 }
 
-// 保存设置
 function saveSettings(settings) {
   try {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
@@ -44,12 +39,12 @@ function createWindow() {
   const settings = loadSettings();
 
   mainWindow = new BrowserWindow({
-    width: 280,
-    height: 180,
-    frame: false,
-    transparent: true,
+    width: 380,
+    height: 600,
     alwaysOnTop: isPinned,
     resizable: false,
+    backgroundColor: '#0a0a1a',
+    title: '番茄钟',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -59,14 +54,12 @@ function createWindow() {
 
   mainWindow.loadFile('src/index.html');
 
-  // 发送设置到渲染进程
   mainWindow.webContents.on('did-finish-load', () => {
     mainWindow.webContents.send('settings:loaded', settings);
   });
 }
 
 function createTray() {
-  // 创建简单的托盘图标
   const icon = nativeImage.createEmpty();
   tray = new Tray(icon);
 
@@ -102,30 +95,11 @@ function createTray() {
   });
 }
 
-// IPC 处理
+// IPC
 ipcMain.on('window:toggle-pin', () => {
   isPinned = !isPinned;
   mainWindow.setAlwaysOnTop(isPinned);
   mainWindow.webContents.send('pin:changed', isPinned);
-});
-
-ipcMain.on('window:toggle-mode', (event, isCompact) => {
-  if (isCompact) {
-    mainWindow.setSize(400, 500);
-    mainWindow.setResizable(false);
-  } else {
-    mainWindow.setSize(280, 180);
-    mainWindow.setResizable(false);
-  }
-  mainWindow.webContents.send('mode:changed', !isCompact);
-});
-
-ipcMain.on('window:close', () => {
-  mainWindow.hide();
-});
-
-ipcMain.on('window:minimize', () => {
-  mainWindow.minimize();
 });
 
 ipcMain.on('settings:save', (event, settings) => {

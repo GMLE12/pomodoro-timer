@@ -1,8 +1,7 @@
 // src/renderer.js
-const { PomodoroTimer } = require('./timer.js');
+// PomodoroTimer 已通过 script 标签加载到全局
 
 // DOM 元素
-const app = document.getElementById('app');
 const timerTime = document.getElementById('timerTime');
 const timerPhase = document.getElementById('timerPhase');
 const progressRing = document.getElementById('progressRing');
@@ -10,11 +9,6 @@ const btnStart = document.getElementById('btnStart');
 const btnReset = document.getElementById('btnReset');
 const btnSkip = document.getElementById('btnSkip');
 const btnPin = document.getElementById('btnPin');
-const btnMinimize = document.getElementById('btnMinimize');
-const btnClose = document.getElementById('btnClose');
-const btnModeToggle = document.getElementById('btnModeToggle');
-const modeToggleText = document.getElementById('modeToggleText');
-const settingsPanel = document.getElementById('settingsPanel');
 const pomodoroCount = document.getElementById('pomodoroCount');
 const pomodoroInterval = document.getElementById('pomodoroInterval');
 
@@ -26,7 +20,6 @@ const settingInterval = document.getElementById('settingInterval');
 const btnSaveSettings = document.getElementById('btnSaveSettings');
 
 // 状态
-let isCompact = true;
 let isPinned = true;
 let timer = null;
 
@@ -64,15 +57,9 @@ function initTimer(settings) {
 
   timer.onComplete((state) => {
     if (state.phase === 'work') {
-      window.electronAPI.showNotification(
-        '番茄钟',
-        '休息时间结束，开始工作！'
-      );
+      window.electronAPI.showNotification('番茄钟', '休息时间结束，开始工作！');
     } else {
-      window.electronAPI.showNotification(
-        '番茄钟',
-        '工作时间结束，休息一下吧！'
-      );
+      window.electronAPI.showNotification('番茄钟', '工作时间结束，休息一下吧！');
     }
 
     playNotificationSound();
@@ -88,11 +75,7 @@ function updateUI(state) {
   const seconds = state.timeRemaining % 60;
   timerTime.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
-  const phaseNames = {
-    work: '工作中',
-    shortBreak: '短休息',
-    longBreak: '长休息'
-  };
+  const phaseNames = { work: '工作中', shortBreak: '短休息', longBreak: '长休息' };
   timerPhase.textContent = phaseNames[state.phase];
 
   // 更新进度环
@@ -121,7 +104,6 @@ function updateUI(state) {
 // 按钮事件
 btnStart.addEventListener('click', () => {
   if (!timer) return;
-
   if (timer.getState().status === 'running') {
     timer.pause();
   } else {
@@ -142,26 +124,9 @@ btnSkip.addEventListener('click', () => {
   updateUI(timer.getState());
 });
 
-// 窗口控制
+// 置顶
 btnPin.addEventListener('click', () => {
   window.electronAPI.togglePin();
-});
-
-btnMinimize.addEventListener('click', () => {
-  window.electronAPI.minimizeWindow();
-});
-
-btnClose.addEventListener('click', () => {
-  window.electronAPI.closeWindow();
-});
-
-// 模式切换
-btnModeToggle.addEventListener('click', () => {
-  isCompact = !isCompact;
-  app.classList.toggle('compact', isCompact);
-  settingsPanel.classList.toggle('visible', !isCompact);
-  modeToggleText.innerHTML = isCompact ? '设置 &#9660;' : '紧凑模式 &#9650;';
-  window.electronAPI.toggleMode(isCompact);
 });
 
 // 设置保存
@@ -180,11 +145,8 @@ btnSaveSettings.addEventListener('click', () => {
     updateUI(timer.getState());
   }
 
-  // 显示保存成功提示
   btnSaveSettings.textContent = '已保存 ✓';
-  setTimeout(() => {
-    btnSaveSettings.textContent = '保存设置';
-  }, 1500);
+  setTimeout(() => { btnSaveSettings.textContent = '保存设置'; }, 1500);
 });
 
 // 监听主进程事件
@@ -193,7 +155,6 @@ window.electronAPI.onSettingsLoaded((settings) => {
   settingShortBreak.value = settings.shortBreakDuration;
   settingLongBreak.value = settings.longBreakDuration;
   settingInterval.value = settings.longBreakInterval;
-
   initTimer(settings);
 });
 
@@ -201,14 +162,3 @@ window.electronAPI.onPinChanged((pinned) => {
   isPinned = pinned;
   btnPin.classList.toggle('active', isPinned);
 });
-
-window.electronAPI.onModeChanged((compact) => {
-  isCompact = compact;
-  app.classList.toggle('compact', isCompact);
-  settingsPanel.classList.toggle('visible', !isCompact);
-  modeToggleText.innerHTML = isCompact ? '设置 &#9660;' : '紧凑模式 &#9650;';
-});
-
-// 初始化
-app.classList.add('compact');
-settingsPanel.classList.remove('visible');

@@ -113,4 +113,8 @@ class PomodoroTimer {
   }
 }
 
-module.exports = { PomodoroTimer };
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { PomodoroTimer };
+} else {
+  window.PomodoroTimer = PomodoroTimer;
+}
