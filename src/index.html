@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- 标题栏 -->
+    <div class="titlebar">
+      <div class="titlebar-drag">
+        <span class="app-icon">&#127813;</span>
+        <span class="app-title">番茄钟</span>
+      </div>
+      <div class="titlebar-buttons">
+        <button class="btn-icon btn-pin" id="btnPin" title="置顶">&#128204;</button>
+        <button class="btn-icon btn-minimize" id="btnMinimize" title="最小化">&#9472;</button>
+        <button class="btn-icon btn-close" id="btnClose" title="关闭">&#10005;</button>
+      </div>
+    </div>
+
+    <!-- 计时器区域 -->
+    <div class="timer-container">
+      <div class="progress-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="progress-ring-bg" cx="60" cy="60" r="54" />
+          <circle class="progress-ring-fill" id="progressRing" cx="60" cy="60" r="54" />
+        </svg>
+        <div class="timer-display">
+          <div class="timer-time" id="timerTime">25:00</div>
+          <div class="timer-phase" id="timerPhase">工作中</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+      <button class="btn btn-primary" id="btnStart">开始</button>
+      <button class="btn btn-secondary" id="btnReset">重置</button>
+      <button class="btn btn-secondary" id="btnSkip">跳过</button>
+    </div>
+
+    <!-- 番茄计数 -->
+    <div class="pomodoro-count">
+      <span id="pomodoroCount">0</span> / <span id="pomodoroInterval">4</span> 个番茄
+    </div>
+
+    <!-- 设置面板（完整模式） -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <h3>设置</h3>
+      </div>
+      <div class="settings-content">
+        <div class="setting-item">
+          <label>工作时长</label>
+          <div class="setting-input">
+            <input type="number" id="settingWork" min="1" max="60" value="25">
+            <span>分钟</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>短休息时长</label>
+          <div class="setting-input">
+            <input type="number" id="settingShortBreak" min="1" max="30" value="5">
+            <span>分钟</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>长休息时长</label>
+          <div class="setting-input">
+            <input type="number" id="settingLongBreak" min="1" max="60" value="15">
+            <span>分钟</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>长休息间隔</label>
+          <div class="setting-input">
+            <input type="number" id="settingInterval" min="2" max="10" value="4">
+            <span>个番茄</span>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-save" id="btnSaveSettings">保存设置</button>
+      </div>
+    </div>
+
+    <!-- 模式切换按钮 -->
+    <button class="btn-mode-toggle" id="btnModeToggle">
+      <span id="modeToggleText">设置 &#9660;</span>
+    </button>
+  </div>
+
+  <script src="timer.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
